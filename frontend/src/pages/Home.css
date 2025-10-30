@@ -1,0 +1,59 @@
+/* Hero Section */
+.hero {
+  background: url("https://images.unsplash.com/photo-1605559424843-9e4b6bcd5c89?auto=format&fit=crop&w=1500&q=80")
+    center/cover no-repeat;
+  min-height: 90vh;
+  position: relative;
+  color: white;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 0 20px;
+}
+
+/* Buttons */
+.btn-warning {
+  border-radius: 30px;
+  transition: all 0.3s ease;
+}
+
+.btn-warning:hover {
+  background-color: #e0a800;
+  transform: translateY(-3px);
+}
+
+/* CTA Section */
+.cta-section {
+  background: linear-gradient(
+      rgba(0, 0, 0, 0.7),
+      rgba(0, 0, 0, 0.7)
+    ),
+    url("https://images.unsplash.com/photo-1624209464510-c8e48d8a4b41?auto=format&fit=crop&w=1500&q=80")
+      center/cover no-repeat;
+}
+
+/* Cards and Testimonials */
+.card,
+.testimonial {
+  transition: all 0.3s ease-in-out;
+}
+
+.card:hover,
+.testimonial:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+}
+
+/* About and Testimonials text */
+h2 {
+  letter-spacing: 1px;
+}

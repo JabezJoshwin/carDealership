@@ -1,0 +1,6 @@
+.auth-container { display:flex; justify-content:center; align-items:center; min-height:calc(100vh - 80px); padding:20px; background:#f8f9fa; }
+.auth-form { background:#fff; padding:24px; border-radius:8px; width:100%; max-width:420px; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+.auth-form h2 { text-align:center; margin-bottom:16px; }
+.auth-form label { display:block; margin-top:10px; margin-bottom:6px; color:#444; }
+.auth-form input { width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; }
+.auth-button { margin-top:16px; width:100%; padding:10px; background:#007bff; color:white; border:none; border-radius:6px; cursor:pointer; }
