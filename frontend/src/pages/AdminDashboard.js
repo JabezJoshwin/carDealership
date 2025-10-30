@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { toast } from "react-toastify";
-import { getCars, addCar, getAllBookings, updateCar } from "../services/api";
+import { getCars, addCar, getAllBookings, updateCar, updateBookingStatus } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./Dashboard.css";
@@ -75,6 +75,16 @@ const AdminDashboard = () => {
       fetchData();
     } catch (err) {
       toast.error("Failed to add car");
+    }
+  };
+
+  const handleChangeStatus = async (bookingId, status) => {
+    try {
+      await updateBookingStatus(bookingId, status, user.token);
+      toast.success(`Booking ${status}`);
+      fetchData();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to update booking');
     }
   };
 
@@ -241,17 +251,25 @@ const AdminDashboard = () => {
                         {new Date(b.bookingDate).toLocaleDateString("en-IN")}
                       </td>
                       <td>
-                        <span
-                          className={`badge ${
-                            b.status === "Confirmed"
-                              ? "bg-success"
-                              : b.status === "Pending"
-                              ? "bg-warning text-dark"
-                              : "bg-secondary"
-                          }`}
-                        >
-                          {b.status}
-                        </span>
+                        <div>
+                          <span
+                            className={`badge ${
+                              b.status === 'confirmed'
+                                ? 'bg-success'
+                                : b.status === 'pending'
+                                ? 'bg-warning text-dark'
+                                : 'bg-secondary'
+                            }`}
+                          >
+                            {b.status ? (b.status.charAt(0).toUpperCase() + b.status.slice(1)) : ''}
+                          </span>
+                          {b.status === 'pending' && (
+                            <div className="mt-2">
+                              <button className="btn btn-sm btn-success me-2" onClick={() => handleChangeStatus(b._id, 'confirmed')}>Confirm</button>
+                              <button className="btn btn-sm btn-danger" onClick={() => handleChangeStatus(b._id, 'cancelled')}>Cancel</button>
+                            </div>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))

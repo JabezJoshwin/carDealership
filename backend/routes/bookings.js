@@ -86,4 +86,40 @@ router.delete('/:id', protect, async (req, res) => {
   }
 });
 
+// Update booking status (owner or admin)
+router.put('/:id/status', protect, async (req, res) => {
+  try {
+    const { status } = req.body;
+    const allowed = ['pending', 'confirmed', 'cancelled'];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ message: 'Invalid status' });
+    }
+
+    const booking = await Booking.findById(req.params.id);
+    if (!booking) {
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+
+    // Only booking owner or admin can change status
+    if (booking.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Not authorized to update this booking' });
+    }
+
+    booking.status = status;
+    await booking.save();
+
+    // Update car availability based on status
+    const car = await Car.findById(booking.car);
+    if (car) {
+      if (status === 'confirmed') car.available = false;
+      if (status === 'cancelled' || status === 'pending') car.available = true;
+      await car.save();
+    }
+
+    res.json(booking);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 module.exports = router;

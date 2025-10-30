@@ -89,3 +89,13 @@ export const getAllBookings = async (token) => {
   const response = await axios.get(`${API_URL}/bookings`, config);
   return response.data;
 };
+
+export const updateBookingStatus = async (bookingId, status, token) => {
+  const config = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+  const response = await axios.put(`${API_URL}/bookings/${bookingId}/status`, { status }, config);
+  return response.data;
+};
