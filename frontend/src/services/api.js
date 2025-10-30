@@ -39,6 +39,16 @@ export const addCar = async (carData, token) => {
   return response.data;
 };
 
+export const updateCar = async (carId, carData, token) => {
+  const config = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+  const response = await axios.put(`${API_URL}/cars/${carId}`, carData, config);
+  return response.data;
+};
+
 // Booking service
 export const createBooking = async (bookingData, token) => {
   const config = {
@@ -57,6 +67,16 @@ export const getMyBookings = async (token) => {
     },
   };
   const response = await axios.get(`${API_URL}/bookings/my-bookings`, config);
+  return response.data;
+};
+
+export const cancelBooking = async (bookingId, token) => {
+  const config = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+  const response = await axios.delete(`${API_URL}/bookings/${bookingId}`, config);
   return response.data;
 };
 

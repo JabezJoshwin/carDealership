@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { toast } from "react-toastify";
-import { getCars, addCar, getAllBookings } from "../services/api";
+import { getCars, addCar, getAllBookings, updateCar } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./Dashboard.css";
@@ -32,6 +32,37 @@ const AdminDashboard = () => {
       setBookings(bookingsData);
     } catch (err) {
       toast.error("Failed to load data");
+    }
+  };
+
+  const [editingCarId, setEditingCarId] = useState(null);
+  const [editingValues, setEditingValues] = useState({});
+
+  const startEdit = (car) => {
+    setEditingCarId(car._id);
+    setEditingValues({
+      brand: car.brand || '',
+      name: car.name || '',
+      imageUrl: car.imageUrl || '',
+      price: car.price || 0,
+      power: car.power || '',
+      available: !!car.available,
+    });
+  };
+
+  const cancelEdit = () => {
+    setEditingCarId(null);
+    setEditingValues({});
+  };
+
+  const saveEdit = async (carId) => {
+    try {
+      await updateCar(carId, editingValues, user.token);
+      toast.success('Car updated');
+      cancelEdit();
+      fetchData();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to update car');
     }
   };
 
@@ -140,19 +171,43 @@ const AdminDashboard = () => {
                   style={{ height: "180px", objectFit: "cover" }}
                 />
                 <div className="card-body text-center">
-                  <h5 className="card-title">
-                    {car.brand} {car.name}
-                  </h5>
-                  <p className="text-muted mb-1">
-                    <strong>₹</strong> {car.price.toLocaleString()}
-                  </p>
-                  <span
-                    className={`badge ${
-                      car.available ? "bg-success" : "bg-danger"
-                    }`}
-                  >
-                    {car.available ? "Available" : "Booked"}
-                  </span>
+                  {editingCarId === car._id ? (
+                    <>
+                      <input className="form-control mb-2" value={editingValues.brand} onChange={(e)=>setEditingValues({...editingValues, brand: e.target.value})} />
+                      <input className="form-control mb-2" value={editingValues.name} onChange={(e)=>setEditingValues({...editingValues, name: e.target.value})} />
+                      <input className="form-control mb-2" value={editingValues.imageUrl} onChange={(e)=>setEditingValues({...editingValues, imageUrl: e.target.value})} />
+                      <input className="form-control mb-2" type="number" value={editingValues.price} onChange={(e)=>setEditingValues({...editingValues, price: Number(e.target.value)})} />
+                      <input className="form-control mb-2" value={editingValues.power} onChange={(e)=>setEditingValues({...editingValues, power: e.target.value})} />
+                      <div className="d-flex justify-content-center gap-2">
+                        <label className="form-check-label">
+                          <input type="checkbox" className="form-check-input me-1" checked={editingValues.available} onChange={(e)=>setEditingValues({...editingValues, available: e.target.checked})} /> Available
+                        </label>
+                      </div>
+                      <div className="mt-2 d-flex justify-content-center gap-2">
+                        <button className="btn btn-sm btn-success" onClick={()=>saveEdit(car._id)}>Save</button>
+                        <button className="btn btn-sm btn-secondary" onClick={cancelEdit}>Cancel</button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <h5 className="card-title">
+                        {car.brand} {car.name}
+                      </h5>
+                      <p className="text-muted mb-1">
+                        <strong>₹</strong> {car.price?.toLocaleString?.() ?? car.price}
+                      </p>
+                      <span
+                        className={`badge ${
+                          car.available ? "bg-success" : "bg-danger"
+                        }`}
+                      >
+                        {car.available ? "Available" : "Booked"}
+                      </span>
+                      <div className="mt-2">
+                        <button className="btn btn-sm btn-outline-primary" onClick={()=>startEdit(car)}>Edit</button>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

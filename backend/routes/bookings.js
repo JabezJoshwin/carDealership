@@ -56,4 +56,34 @@ router.get('/', protect, admin, async (req, res) => {
   }
 });
 
+// Cancel (delete) a booking - owner or admin
+router.delete('/:id', protect, async (req, res) => {
+  try {
+    const booking = await Booking.findById(req.params.id);
+    if (!booking) {
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+
+    // Only booking owner or admin can cancel
+    if (booking.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Not authorized to cancel this booking' });
+    }
+
+    // Mark booking as cancelled
+    booking.status = 'cancelled';
+    await booking.save();
+
+    // Make the car available again
+    const car = await Car.findById(booking.car);
+    if (car) {
+      car.available = true;
+      await car.save();
+    }
+
+    res.json({ message: 'Booking cancelled', booking });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 module.exports = router;
